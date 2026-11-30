@@ -1739,6 +1739,11 @@ body.tension-phase-3 .room-emergency-layer {
   filter: none;
 }
 
+.scenery-static {
+  pointer-events: none;
+  cursor: default;
+}
+
 .hotspot .hotspot-hint-tag {
   opacity: 0;
   transform: translateY(4px);
@@ -2374,6 +2379,7 @@ body.is-drag-active .hotspot.is-drop-hover .hotspot-outline {
 }
 
 .modal-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2544,7 +2550,9 @@ body.is-drag-active .hotspot.is-drop-hover .hotspot-outline {
 }
 
 .inspect-body {
-  padding: 22px 24px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 24px 22px;
   overflow-y: auto;
 }
 
@@ -3212,10 +3220,37 @@ body.is-drag-active .hotspot.is-drop-hover .hotspot-outline {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 18px;
+  padding: 15px 18px;
   background: #091318;
   border: 3px solid var(--ink-black);
   border-radius: var(--radius-sm);
+}
+
+.ph-meter-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ph-meter-kicker {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.ph-meter-sample-title {
+  font-size: 0.96rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ph-meter-sample-desc {
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: var(--text-secondary);
 }
 
 .ph-lcd-screen {
@@ -5416,113 +5451,6 @@ body.is-drag-active .hotspot.is-drop-hover .hotspot-outline {
   transform: translateY(2px);
 }
 
-/* Radas Prob Kaca & Jarum Meter Analog pH Tanah */
-.ph-probe-stage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding: 12px 14px;
-  background: linear-gradient(180deg, #0b181f 0%, #071015 100%);
-  border: 2px solid var(--ink-black);
-  border-radius: var(--radius-sm);
-}
-
-.ph-probe-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px;
-  background: rgba(13, 27, 34, 0.72);
-  border: 1.5px solid rgba(148, 194, 206, 0.16);
-  border-radius: 6px;
-}
-
-.ph-probe-caption {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-}
-
-.ph-probe-svg {
-  width: 100%;
-  max-width: 210px;
-  height: auto;
-  display: block;
-}
-
-.ph-needle-pivot {
-  transform-box: view-box;
-  transform-origin: 100px 92px;
-  transition: transform 0.75s cubic-bezier(0.22, 1.38, 0.36, 1);
-}
-
-.ph-needle-pivot.is-settling {
-  animation: phNeedleJitter 0.55s ease-out;
-}
-
-@keyframes phNeedleJitter {
-  0% {
-    filter: drop-shadow(0 0 4px rgba(242, 183, 73, 0.9));
-  }
-  100% {
-    filter: none;
-  }
-}
-
-.ph-bubble-dot {
-  transform-box: fill-box;
-  animation: phBubbleRise 1.65s ease-in infinite;
-}
-
-.ph-bubble-dot.b2 {
-  animation-delay: 0.48s;
-  animation-duration: 1.95s;
-}
-
-.ph-bubble-dot.b3 {
-  animation-delay: 0.92s;
-  animation-duration: 1.5s;
-}
-
-@keyframes phBubbleRise {
-  0% {
-    transform: translateY(10px) scale(0.75);
-    opacity: 0;
-  }
-  28% {
-    opacity: 0.88;
-  }
-  100% {
-    transform: translateY(-28px) scale(1.15);
-    opacity: 0;
-  }
-}
-
-/* Paip Hidroponik PVC Lutsinar & Injap Putar Bilik 4 */
-.hydro-valve-wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.55s cubic-bezier(0.22, 1.32, 0.36, 1);
-}
-
-.hydro-flow-stream {
-  stroke-dasharray: 12 10;
-  animation: hydroWaterFlow 1.05s linear infinite;
-}
-
-@keyframes hydroWaterFlow {
-  0% {
-    stroke-dashoffset: 44;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* Roda & Selak Keluli Pintu Kebal Bio-Vault Bilik 5 */
 .vault-wheel-spin {
   transform-box: fill-box;
@@ -5542,7 +5470,7 @@ body.is-drag-active .hotspot.is-drop-hover .hotspot-outline {
 /* Buih oksigen Kebuk Spesimen Hibrid 07 */
 .hybrid-bubble {
   transform-box: fill-box;
-  animation: phBubbleRise 3.2s ease-in-out infinite;
+  animation: hybridBubbleRise 3.2s ease-in-out infinite;
 }
 
 .hybrid-bubble.hb-2 {
@@ -5555,9 +5483,17 @@ body.is-drag-active .hotspot.is-drop-hover .hotspot-outline {
   animation-duration: 2.9s;
 }
 
-@media (max-width: 640px) {
-  .ph-probe-stage {
-    grid-template-columns: 1fr;
+@keyframes hybridBubbleRise {
+  0% {
+    transform: translateY(10px) scale(0.75);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.88;
+  }
+  100% {
+    transform: translateY(-28px) scale(1.15);
+    opacity: 0;
   }
 }
 

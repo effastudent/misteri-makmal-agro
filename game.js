@@ -3921,9 +3921,9 @@ function renderRoomSVG(viewId) {
             </g>
           </g>
 
-          <!-- Hotspot 2: Kabinet Sampel Tanah & Bekas Kaca Reagen -->
-          <g class="hotspot" data-hotspot="v2_soil_cabinet" tabindex="0" role="button" aria-label="Periksa Kabinet Sampel Tanah dan Pengapuran" filter="url(#v2Shadow)">
-            <rect class="hotspot-outline" x="364" y="60" width="292" height="292" rx="6" fill="#1b323d" stroke="#040709" stroke-width="5"/>
+          <!-- Dekorasi Latar: Kabinet Sampel Tanah & Bekas Kaca Reagen (Hiasan Sahaja) -->
+          <g class="scenery-static" pointer-events="none" aria-hidden="true" filter="url(#v2Shadow)">
+            <rect x="364" y="60" width="292" height="292" rx="6" fill="#1b323d" stroke="#040709" stroke-width="5"/>
             <rect x="382" y="80" width="256" height="114" fill="#0c181e" stroke="#040709" stroke-width="3"/>
             <!-- Botol Reagen Kaca GML, Sulfur & Urea dengan Kilauan Kaca -->
             <rect x="398" y="106" width="60" height="78" rx="5" fill="#e7dcc3" stroke="#040709" stroke-width="3"/>
@@ -3946,10 +3946,6 @@ function renderRoomSVG(viewId) {
               ${gameState.puzzles.soilCabinet ? 'pH ~6.2 · SAH' : 'KUNCI pH 5.5–6.5'}
             </text>
             <rect x="480" y="294" width="60" height="16" rx="3" fill="${gameState.puzzles.soilCabinet ? '#4ade80' : '#d99b38'}" stroke="#040709" stroke-width="2.5"/>
-            <g class="hotspot-hint-tag">
-              <rect x="405" y="24" width="210" height="28" rx="4" fill="#05080a" stroke="#f2b749" stroke-width="1.5"/>
-              <text x="510" y="43" text-anchor="middle" fill="#f2b749" font-size="13" font-weight="700">Kabinet &amp; Bekalan Kapur</text>
-            </g>
           </g>
 
           <!-- Hotspot 9 / 10: Laluan Bilik Rahsia & Rak Buku Keluli Berat (Dinding Kanan) -->
@@ -4066,19 +4062,15 @@ function renderRoomSVG(viewId) {
               : ''
           }
 
-          <!-- Hotspot 6: Meter pH Digital dengan Skrin LCD -->
-          <g class="hotspot" data-hotspot="v2_ph_meter" tabindex="0" role="button" aria-label="Gunakan Meter pH Digital" filter="url(#v2Shadow)">
-            <rect class="hotspot-outline" x="384" y="342" width="114" height="136" rx="8" fill="#223b47" stroke="#040709" stroke-width="4.5"/>
+          <!-- Dekorasi Latar: Meter pH Digital dengan Skrin LCD (Hiasan Sahaja) -->
+          <g class="scenery-static" pointer-events="none" aria-hidden="true" filter="url(#v2Shadow)">
+            <rect x="384" y="342" width="114" height="136" rx="8" fill="#223b47" stroke="#040709" stroke-width="4.5"/>
             <rect x="398" y="356" width="86" height="50" rx="4" fill="#122723" stroke="#040709" stroke-width="2.5"/>
             <text x="441" y="373" text-anchor="middle" fill="#9bb3bd" font-family="JetBrains Mono, monospace" font-size="9.5">METER pH</text>
             <text x="441" y="396" text-anchor="middle" fill="${lcdColor}" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700">${lcdText}</text>
             <circle cx="418" cy="430" r="9" fill="#d99b38" stroke="#040709" stroke-width="2.5"/>
             <circle cx="464" cy="430" r="9" fill="#2a7f8e" stroke="#040709" stroke-width="2.5"/>
             ${probeImmersed ? '' : '<path d="M384 446 Q362 458 354 428" fill="none" stroke="#040709" stroke-width="3.5" stroke-linecap="round"/>'}
-            <g class="hotspot-hint-tag">
-              <rect x="356" y="306" width="170" height="28" rx="4" fill="#05080a" stroke="#f2b749" stroke-width="1.5"/>
-              <text x="441" y="325" text-anchor="middle" fill="#f2b749" font-size="13" font-weight="700">Meja Meter pH Digital</text>
-            </g>
           </g>
 
           <!-- Hotspot 7: Peti Alat Mikroskop atas Meja (Terbuka selepas selesai pH S1, S2 & S3) -->
@@ -5117,38 +5109,24 @@ function openSoilPhWorkbench(initialSample = null) {
   gameState.flags.activePhSample = activeId;
   refreshCurrentRoomScene();
 
-  const getSampleProbeVisuals = (id, sample, tested) => {
-    const numericPh = tested ? parseFloat(String(sample.ph).replace(/[^0-9.]/g, '')) || 7.0 : 0;
-    const needleDeg = tested ? Math.max(-72, Math.min(72, ((numericPh / 14) * 144) - 72)) : -72;
-    const slurryColors = {
-      s1: sample.treated ? '#4e5d3a' : '#3d2817',
-      s2: '#6b4c2e',
-      s3: sample.treated ? '#6b5e46' : '#948e78',
-    };
-    const liquidColor = slurryColors[id] || '#5b4632';
-    const rimColor = sample.treated ? '#34d399' : (sample.cls === 'is-acidic' ? '#fb7185' : (sample.cls === 'is-alkaline' ? '#60a5fa' : '#34d399'));
-    return { numericPh, needleDeg, liquidColor, rimColor };
-  };
-
-  const renderWorkbench = (animateNeedle = false) => {
+  const renderWorkbench = () => {
     const activeSample = getSampleMeta(activeId);
     const isTested = Boolean(gameState.flags.testedSoilSamples[activeId]);
     const solved = Boolean(gameState.puzzles.phSolved || gameState.puzzles.soilCabinet);
     const treatedCount = ['s1', 's2', 's3'].filter((k) => gameState.flags.treatedSoilSamples[k]).length;
-    const probeViz = getSampleProbeVisuals(activeId, activeSample, isTested);
 
     dom.inspectTitle.textContent = 'Uji Kaji pH Tanah & Pengapuran (Meja Kerja)';
     dom.inspectBody.innerHTML = `
       <div class="ph-workbench">
         <div class="ph-meter-lcd">
-          <div>
-            <div style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;">
+          <div class="ph-meter-info">
+            <div class="ph-meter-kicker">
               METER pH DIGITAL PROFESOR · ${treatedCount}/3 SAMPEL SELESAI
             </div>
-            <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-top:2px;">
+            <div class="ph-meter-sample-title">
               ${activeSample.fullLabel}
             </div>
-            <div style="font-size:0.8rem;color:var(--text-secondary);">${activeSample.desc}</div>
+            <div class="ph-meter-sample-desc">${activeSample.desc}</div>
           </div>
           <div class="ph-lcd-screen">
             <span class="ph-lcd-val ${isTested ? activeSample.cls : ''}">
@@ -5157,61 +5135,6 @@ function openSoilPhWorkbench(initialSample = null) {
             <span class="ph-lcd-status">
               ${isTested ? activeSample.status : 'Klik kad sampel untuk uji prob'}
             </span>
-          </div>
-        </div>
-
-        <div class="ph-probe-stage">
-          <div class="ph-probe-card">
-            <svg class="ph-probe-svg" viewBox="0 0 200 116" aria-hidden="true">
-              <rect x="0" y="0" width="200" height="116" rx="6" fill="#071217"/>
-              <line x1="16" y1="102" x2="184" y2="102" stroke="#1e3c47" stroke-width="2"/>
-              <!-- Bikar Sampel Tanah -->
-              <path d="M58 28 L64 98 Q65 102 70 102 L130 102 Q135 102 136 98 L142 28" fill="rgba(165, 243, 252, 0.08)" stroke="#7dd3fc" stroke-width="2"/>
-              <path d="M62 56 L65 97 Q66 100 70 100 L130 100 Q134 100 135 97 L138 56 Z" fill="${probeViz.liquidColor}" fill-opacity="0.9"/>
-              <ellipse cx="100" cy="56" rx="38" ry="4.5" fill="${probeViz.liquidColor}" stroke="${probeViz.rimColor}" stroke-width="1.2" stroke-opacity="0.7"/>
-              <line x1="68" y1="42" x2="76" y2="42" stroke="#94a3b8" stroke-width="1.2"/>
-              <line x1="68" y1="68" x2="78" y2="68" stroke="#94a3b8" stroke-width="1.2"/>
-              <line x1="68" y1="84" x2="75" y2="84" stroke="#94a3b8" stroke-width="1.2"/>
-              <!-- Prob Kaca Terendam + Kabel -->
-              <path d="M104 6 C126 6 140 12 146 24" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-              <rect x="95" y="10" width="12" height="14" rx="2" fill="#1e293b" stroke="#040709" stroke-width="1.5"/>
-              <rect x="97" y="24" width="8" height="58" rx="3" fill="#bae6fd" fill-opacity="0.45" stroke="#e0f2fe" stroke-width="1.4"/>
-              <rect x="99.5" y="28" width="2.2" height="46" rx="1" fill="#ffffff" fill-opacity="0.45"/>
-              <circle cx="101" cy="85" r="5" fill="#67e8f9" fill-opacity="0.72" stroke="#0284c7" stroke-width="1.3"/>
-              ${
-                isTested
-                  ? `
-                <circle class="ph-bubble-dot" cx="92" cy="82" r="2.2" fill="#e0f2fe"/>
-                <circle class="ph-bubble-dot b2" cx="110" cy="78" r="1.8" fill="#bae6fd"/>
-                <circle class="ph-bubble-dot b3" cx="101" cy="74" r="2.4" fill="#a7f3d0"/>
-              `
-                  : ''
-              }
-            </svg>
-            <span class="ph-probe-caption">PROB KACA TERENDAM · ${activeId.toUpperCase()}</span>
-          </div>
-
-          <div class="ph-probe-card">
-            <svg class="ph-probe-svg" viewBox="0 0 200 116" aria-hidden="true">
-              <rect x="0" y="0" width="200" height="116" rx="6" fill="#071217"/>
-              <!-- Skala Arka 0-14 (Asid, Optimum 5.5-6.5, Alkali) -->
-              <path d="M26 92 A74 74 0 0 1 73 23" fill="none" stroke="#f43f5e" stroke-width="9" stroke-linecap="round" stroke-opacity="0.78"/>
-              <path d="M75 22 A74 74 0 0 1 97 18" fill="none" stroke="#10b981" stroke-width="10" stroke-opacity="0.95"/>
-              <path d="M100 18 A74 74 0 0 1 174 92" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round" stroke-opacity="0.75"/>
-              <path d="M36 92 A64 64 0 0 1 164 92" fill="none" stroke="#1e3c47" stroke-width="1.5" stroke-dasharray="3 3"/>
-              <text x="24" y="106" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">0</text>
-              <text x="45" y="42" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">4</text>
-              <text x="96" y="14" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">7</text>
-              <text x="148" y="42" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">10</text>
-              <text x="167" y="106" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">14</text>
-              <!-- Jarum Meter Analog -->
-              <g class="ph-needle-pivot ${animateNeedle ? 'is-settling' : ''}" style="transform: rotate(${probeViz.needleDeg.toFixed(1)}deg);">
-                <polygon points="97.5,92 100,25 102.5,92" fill="#f2b749" stroke="#040709" stroke-width="1"/>
-              </g>
-              <circle cx="100" cy="92" r="7" fill="#cbd5e1" stroke="#040709" stroke-width="2"/>
-              <circle cx="100" cy="92" r="2.6" fill="#0f172a"/>
-            </svg>
-            <span class="ph-probe-caption">METER ANALOG (Zon Hijau 5.5–6.5)</span>
           </div>
         </div>
 
@@ -5273,7 +5196,7 @@ function openSoilPhWorkbench(initialSample = null) {
         gameState.flags.testedSoilSamples[activeId] = true;
         gameState.flags.activePhSample = activeId;
         refreshCurrentRoomScene();
-        renderWorkbench(true);
+        renderWorkbench();
       });
     });
 
@@ -5339,7 +5262,7 @@ function openSoilPhWorkbench(initialSample = null) {
           gameState.puzzles.soilCabinet = true;
 
           refreshCurrentRoomScene();
-          renderWorkbench(true);
+          renderWorkbench();
           addTimeBonus(60, 'ph_tanah');
           showDialogue(
             gameState.playerName,
@@ -5347,7 +5270,7 @@ function openSoilPhWorkbench(initialSample = null) {
           );
         } else {
           refreshCurrentRoomScene();
-          renderWorkbench(true);
+          renderWorkbench();
           showDialogue(gameState.playerName, successMsg, 'normal');
         }
       });
@@ -6685,26 +6608,6 @@ function handleHotspotClick(hotspotId) {
   if (hotspotId === 'v2_beaker_3') {
     showDialogue(gameState.playerName, 'Aku celupkan prob Meter pH Digital ke dalam bikar Sampel 3: Tanah Berkapur...');
     openSoilPhWorkbench('s3');
-    return;
-  }
-  if (hotspotId === 'v2_ph_meter') {
-    showDialogue(gameState.playerName, 'Meter pH digital ni sedia menguji ketiga-tiga bikar sampel tanah dan memantau proses pengapuran.');
-    openSoilPhWorkbench();
-    return;
-  }
-  if (hotspotId === 'v2_soil_cabinet') {
-    if (gameState.puzzles.phSolved || gameState.puzzles.soilCabinet) {
-      showDialogue(
-        gameState.playerName,
-        'Kabinet sampel tanah ni dah pun terbuka selepas ketiga-tiga sampel stabil pada ~pH 6.2.'
-      );
-    } else {
-      showDialogue(
-        gameState.playerName,
-        'Kabinet ni ada kunci pengesan pH. Aku kena uji dan rawat kesemua 3 sampel tanah (S1, S2 & S3) di meja kerja ke julat optimum!'
-      );
-      openSoilPhWorkbench();
-    }
     return;
   }
 
